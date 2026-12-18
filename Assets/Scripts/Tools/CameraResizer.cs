@@ -1,41 +1,35 @@
 using UnityEngine;
 
-namespace Tools
+namespace ConnectTheDats.Tools
 {
-    public class CameraResizer : MonoBehaviour
+    /// <summary>
+    /// Keeps the visible width the same on every aspect ratio, so the board always fits across the screen:
+    /// the orthographic size scales with height / width. Re-applies when the screen size changes.
+    /// </summary>
+    [RequireComponent(typeof(Camera))]
+    public sealed class CameraResizer : MonoBehaviour
     {
-        private float _targetHeight;
-    
-        public float baseOrthographicSize = 8.5f;
+        [SerializeField] private float baseOrthographicSize = 8.5f;
+        [SerializeField] private Vector2 referenceResolution = new Vector2(1080f, 2000f);
 
-        private Camera _cam;
+        private Camera _camera;
+        private int _lastWidth;
+        private int _lastHeight;
 
-        void Start()
+        private void Awake()
         {
-            _cam = GetComponent<Camera>();
-            _targetHeight = 2000;
-            AdjustSize();
+            _camera = GetComponent<Camera>();
         }
 
-        void AdjustSize()
+        private void Update()
         {
-            float targetAspect = _targetHeight / 1080f;
-            float currentAspect = (float)Screen.height / Screen.width;
+            if (Screen.width == _lastWidth && Screen.height == _lastHeight) return;
+            _lastWidth = Screen.width;
+            _lastHeight = Screen.height;
 
-            float orthographicSize;
-
-            if (currentAspect >= targetAspect)
-            {
-                orthographicSize = baseOrthographicSize * (currentAspect / targetAspect);
-            }
-            else
-            {
-                orthographicSize = baseOrthographicSize / (targetAspect / currentAspect);
-            }
-
-            _cam.orthographicSize = orthographicSize;
+            var referenceAspect = referenceResolution.y / referenceResolution.x;
+            var currentAspect = (float)Screen.height / Screen.width;
+            _camera.orthographicSize = baseOrthographicSize * (currentAspect / referenceAspect);
         }
-
-    
     }
 }
